@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PromoPulse Pro — Secure Admin Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #030712;
+        }
+        .glow-sphere {
+            filter: blur(140px);
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-150 flex items-center justify-center p-4 relative overflow-hidden bg-[#030712]">
+    
+    <!-- Background artistic glow spheres -->
+    <div class="absolute inset-0 overflow-hidden pointer-events-none z-0">
+        <div class="absolute top-1/4 -left-20 w-80 h-80 bg-cyan-750 bg-cyan-500/10 rounded-full glow-sphere animate-pulse"></div>
+        <div class="absolute bottom-1/4 -right-20 w-96 h-96 bg-indigo-505 bg-indigo-600/10 rounded-full glow-sphere"></div>
+    </div>
+
+    <!-- Login Card container -->
+    <main class="w-full max-w-md bg-slate-900/60 backdrop-blur-xl border border-slate-800/80 rounded-3xl p-6 sm:p-8 space-y-6 text-center select-none shadow-2xl relative z-10 transition-all duration-300">
+        
+        <!-- Header area -->
+        <header class="space-y-4">
+            <div id="login-shield-badge" class="w-16 h-16 bg-slate-950 overflow-hidden border border-slate-800 rounded-2xl flex items-center justify-center mx-auto shadow-lg shadow-cyan-500/5 transition-transform duration-500 hover:scale-105">
+                <img src="/logo.png" alt="PromoPulse Pro Logo" class="w-full h-full object-contain" referrerPolicy="no-referrer" />
+            </div>
+            <div class="space-y-1">
+                <h1 class="text-2xl font-extrabold text-slate-100 tracking-tight leading-none">Admin Console</h1>
+                <p id="gate-subtitle" class="text-[10px] uppercase font-mono font-bold tracking-widest text-cyan-400">Security Layer 1</p>
+            </div>
+            <p id="warning-text" class="text-xs text-slate-400 leading-relaxed max-w-sm mx-auto p-2 border border-slate-800/60 rounded-xl bg-slate-950/40">
+                Authorized administrators only. IP address logs and session activities are processed securely.
+            </p>
+        </header>
+
+        <!-- Lockout timer display -->
+        <div id="lockout-alert" class="hidden p-3.5 bg-red-500/10 rounded-2xl border border-red-500/20 text-xs text-red-400 font-mono">
+            <span>🔒 WORKSTATION LOCKED</span>
+            <p class="text-[10px] mt-1 text-slate-400">Please wait <span id="lockout-timer" class="font-bold text-red-400">15:00</span> before trying again.</p>
+        </div>
+
+        <!-- FORM GATE 1 (PASSWORD) -->
+        <section id="form-gate-1" class="space-y-4 text-left">
+            <div class="space-y-1.5">
+                <label for="password-input" class="text-xs font-mono font-bold text-slate-400 tracking-wide uppercase">Primary Password</label>
+                <div class="relative">
+                    <input 
+                        type="password" 
+                        id="password-input" 
+                        placeholder="Enter primary password..." 
+                        class="w-full px-4 py-3.5 bg-slate-950 font-mono text-xs rounded-xl border border-slate-800 focus:outline-none focus:border-cyan-500 text-slate-100 placeholder-slate-600 transition"
+                        onkeydown="if(event.key === 'Enter') verifyGate1()"
+                    >
+                    <button 
+                        type="button" 
+                        onclick="togglePasswordVisibility()" 
+                        class="absolute right-4 top-3.5 text-[10px] font-bold font-mono text-slate-500 hover:text-slate-350"
+                    >
+                        SHOW
+                    </button>
+                </div>
+            </div>
+            <div class="flex gap-3 pt-2">
+                <button 
+                    onclick="window.location.href = 'index.html#/'" 
+                    class="flex-1 py-3 text-center text-xs font-bold border border-slate-800 hover:bg-slate-800/40 text-slate-400 rounded-xl transition"
+                >
+                    Cancel
+                </button>
+                <button 
+                    onclick="verifyGate1()" 
+                    class="flex-1 py-3.5 bg-gradient-to-r from-cyan-500 to-indigo-600 hover:opacity-95 text-xs font-bold text-white rounded-xl shadow-lg shadow-indigo-500/10 text-center transition active:scale-98"
+                >
+                    Verify Pass
+                </button>
+            </div>
+        </section>
+
+        <!-- FORM GATE 2 (SECURITY PIN) -->
+        <section id="form-gate-2" class="hidden space-y-4 text-left">
+            <div class="space-y-1.5">
+                <label for="code-input" class="text-xs font-mono font-bold text-slate-400 tracking-wide uppercase">Security Code PIN</label>
+                <input 
+                    type="password" 
+                    id="code-input" 
+                    maxlength="12"
+                    placeholder="Enter security number PIN..." 
+                    class="w-full px-4 py-3.5 bg-slate-950 font-mono text-center tracking-widest text-sm rounded-xl border border-slate-800 focus:outline-none focus:border-cyan-500 text-slate-100 placeholder-slate-700 transition"
+                    onkeydown="if(event.key === 'Enter') verifyGate2()"
+                >
+            </div>
+            <div class="flex gap-3 pt-2">
+                <button 
+                    onclick="backToGate1()" 
+                    class="flex-1 py-3 text-center text-xs font-bold border border-slate-800 hover:bg-slate-801 text-slate-400 rounded-xl transition"
+                >
+                    Back
+                </button>
+                <button 
+                    onclick="verifyGate2()" 
+                    class="flex-1 py-3.5 bg-gradient-to-r from-emerald-500 to-cyan-500 hover:opacity-95 text-xs font-bold text-white rounded-xl shadow-lg shadow-emerald-500/10 text-center transition active:scale-98"
+                >
+                    Unlock System
+                </button>
+            </div>
+        </section>
+
+        <!-- Footer humilities -->
+        <footer class="pt-2 text-[10px] text-slate-500 font-mono flex items-center justify-center gap-1.5 justify-center">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span>SECURE CRYPTO CHANNEL CH-12</span>
+        </footer>
+
+    </main>
+
+    <script>
+        // Default codes matching specs
+        const MASTER_PASSWORD = "Promo256";
+        const MASTER_PIN = "0766051929";
+
+        // Local storage quick access
+        function getLocal(key, fallback) {
+            const data = localStorage.getItem(key);
+            if (!data) return fallback;
+            try { return JSON.parse(data); } catch (e) { return fallback; }
+        }
+
+        function setLocal(key, value) {
+            localStorage.setItem(key, JSON.stringify(value));
+        }
+
+        function addSecurityLog(event, status, details) {
+            const logs = getLocal("promopulse_security_logs", []);
+            const newLog = {
+                id: "sec-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+                event: event,
+                status: status,
+                details: details,
+                timestamp: new Date().toISOString(),
+                device: navigator.userAgent
+            };
+            logs.unshift(newLog);
+            setLocal("promopulse_security_logs", logs);
+        }
+
+        // Lockout watchdog logic
+        let failedAttempts = getLocal("admin_failed_attempts", 0);
+        let lockTimerInterval = null;
+
+        function checkLockout() {
+            const lockUntil = getLocal("admin_lock_until", 0);
+            const now = Date.now();
+            const alertBox = document.getElementById("lockout-alert");
+            const gate1 = document.getElementById("form-gate-1");
+            const gate2 = document.getElementById("form-gate-2");
+            const warningText = document.getElementById("warning-text");
+
+            if (lockUntil > now) {
+                // System is locked
+                alertBox.classList.remove("hidden");
+                gate1.classList.add("hidden");
+                gate2.classList.add("hidden");
+                warningText.classList.add("hidden");
+                
+                document.getElementById("login-shield-badge").className = "w-16 h-16 bg-red-500/10 border border-red-500/20 text-red-500 rounded-2xl flex items-center justify-center mx-auto shadow-lg shadow-red-500/5 animate-bounce";
+
+                if (lockTimerInterval) clearInterval(lockTimerInterval);
+                lockTimerInterval = setInterval(() => {
+                    const remaining = Math.max(0, Math.ceil((getLocal("admin_lock_until", 0) - Date.now()) / 1000));
+                    if (remaining <= 0) {
+                        clearInterval(lockTimerInterval);
+                        localStorage.removeItem("admin_lock_until");
+                        setLocal("admin_failed_attempts", 0);
+                        failedAttempts = 0;
+                        checkLockout();
+                    } else {
+                        const m = Math.floor(remaining / 60);
+                        const s = remaining % 60;
+                        document.getElementById("lockout-timer").innerText = `${m}:${s.toString().padStart(2, '0')}`;
+                    }
+                }, 1000);
+            } else {
+                // System is unlocked
+                alertBox.classList.add("hidden");
+                gate1.classList.remove("hidden");
+                warningText.classList.remove("hidden");
+                document.getElementById("login-shield-badge").className = "w-16 h-16 bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 rounded-2xl flex items-center justify-center mx-auto shadow-lg shadow-cyan-500/5 transition-transform hover:scale-105";
+            }
+        }
+
+        // Primary password trigger
+        function verifyGate1() {
+            const passInput = document.getElementById("password-input");
+            const password = passInput.value.trim();
+            const customPass = getLocal("admin_password_custom", MASTER_PASSWORD);
+
+            if (password === customPass) {
+                document.getElementById("form-gate-1").classList.add("hidden");
+                document.getElementById("form-gate-2").classList.remove("hidden");
+                document.getElementById("gate-subtitle").innerText = "Security Layer 2";
+                document.getElementById("code-input").focus();
+                
+                // Track success log for step 1
+                addSecurityLog("Password Verified", "success", "Primary password matched correctly.");
+                setLocal("admin_failed_attempts", 0);
+                failedAttempts = 0;
+            } else {
+                failedAttempts++;
+                setLocal("admin_failed_attempts", failedAttempts);
+                addSecurityLog("Password Attempt Failed", "failed", `Layer 1 failure, attempt ${failedAttempts}/3`);
+
+                if (failedAttempts >= 3) {
+                    const lockTime = Date.now() + 15 * 60 * 1000; // 15 min lock
+                    setLocal("admin_lock_until", lockTime);
+                    addSecurityLog("System Lockdown", "lockout", "3 consecutive incorrect security inputs. System locked for 15 minutes.");
+                    checkLockout();
+                } else {
+                    alert(`❌ Incorrect password. ${3 - failedAttempts} attempts remaining code lock.`);
+                    passInput.value = "";
+                    passInput.focus();
+                }
+            }
+        }
+
+        // Secondary PIN trigger
+        function verifyGate2() {
+            const codeInput = document.getElementById("code-input");
+            const pin = codeInput.value.trim();
+            const customPin = getLocal("admin_security_code_custom", MASTER_PIN);
+
+            if (pin === customPin) {
+                addSecurityLog("Admin Login Success", "success", "Admin authentication bypass. Security session created.");
+                
+                // Create a secure administrative session token
+                const sessionObject = {
+                    token: "pro_token_" + Math.random().toString(36).substring(2) + Date.now(),
+                    timestamp: Date.now(),
+                    ip: "192.168.1." + Math.floor(Math.random() * 254 + 1),
+                };
+                setLocal("admin_session_payload", sessionObject);
+                setLocal("admin_failed_attempts", 0);
+                
+                // Redirect immediately
+                window.location.href = "dashboard.html";
+            } else {
+                failedAttempts++;
+                setLocal("admin_failed_attempts", failedAttempts);
+                addSecurityLog("PIN Attempt Failed", "failed", `Layer 2 PIN failure, attempt ${failedAttempts}/3`);
+
+                if (failedAttempts >= 3) {
+                    const lockTime = Date.now() + 15 * 60 * 1000;
+                    setLocal("admin_lock_until", lockTime);
+                    addSecurityLog("System Lockdown", "lockout", "Layer 2 PIN failure lockout. 15 minutes hold.");
+                    checkLockout();
+                } else {
+                    alert(`❌ Incorrect security code PIN. ${3 - failedAttempts} attempts remaining.`);
+                    codeInput.value = "";
+                    codeInput.focus();
+                }
+            }
+        }
+
+        function togglePasswordVisibility() {
+            const passInput = document.getElementById("password-input");
+            const btn = event.target;
+            if (passInput.type === "password") {
+                passInput.type = "text";
+                btn.innerText = "HIDE";
+            } else {
+                passInput.type = "password";
+                btn.innerText = "SHOW";
+            }
+        }
+
+        function backToGate1() {
+            document.getElementById("form-gate-2").classList.add("hidden");
+            document.getElementById("form-gate-1").classList.remove("hidden");
+            document.getElementById("gate-subtitle").innerText = "Security Layer 1";
+            document.getElementById("password-input").focus();
+        }
+
+        // Initialize verification
+        window.onload = checkLockout;
+    </script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "PromoPulse Pro",
+  "description": "Professional SaaS-style digital advertising and promotion platform with active ad rotation, VIP boosts, smart conversion flows, analytics, and admin monitoring dashboards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

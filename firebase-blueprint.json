@@ -1,0 +1,98 @@
+{
+  "entities": {
+    "Ad": {
+      "title": "Ad",
+      "description": "Ad promotion placements",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "type": { "type": "string", "enum": ["image", "video", "text", "link"] },
+        "description": { "type": "string" },
+        "url": { "type": "string" },
+        "mediaUrl": { "type": "string" },
+        "clicks": { "type": "integer" },
+        "views": { "type": "integer" },
+        "isFeatured": { "type": "boolean" },
+        "isVIP": { "type": "boolean" },
+        "plan": { "type": "string", "enum": ["basic", "growth", "premium", "vip"] },
+        "status": { "type": "string", "enum": ["pending", "active", "completed", "expired"] },
+        "category": { "type": "string" },
+        "duration": { "type": "string" },
+        "placement": { "type": "string" },
+        "priceUgx": { "type": "integer" },
+        "contactPhone": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "userId": { "type": "string" }
+      },
+      "required": ["id", "title", "type", "description", "url", "plan", "status", "category", "priceUgx", "createdAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Order records for promotions and services",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "adId": { "type": "string" },
+        "adTitle": { "type": "string" },
+        "plan": { "type": "string" },
+        "adType": { "type": "string" },
+        "duration": { "type": "string" },
+        "placement": { "type": "string" },
+        "priceUgx": { "type": "integer" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected", "completed"] },
+        "transactionId": { "type": "string" },
+        "proofScreenshot": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "userId", "adTitle", "priceUgx", "status", "createdAt"]
+    },
+    "SystemSettings": {
+      "title": "SystemSettings",
+      "description": "Global settings for the platform",
+      "type": "object",
+      "properties": {
+        "firebaseCloudMode": { "type": "boolean" },
+        "apiKey": { "type": "string" },
+        "authDomain": { "type": "string" },
+        "projectId": { "type": "string" },
+        "storageBucket": { "type": "string" },
+        "messagingSenderId": { "type": "string" },
+        "appId": { "type": "string" },
+        "whatsappNumber": { "type": "string" },
+        "referralRewardUgx": { "type": "integer" },
+        "viewsMultiplier": { "type": "number" },
+        "heroHeadline": { "type": "string" },
+        "heroDesc": { "type": "string" },
+        "heroCta1": { "type": "string" },
+        "heroHash1": { "type": "string" },
+        "showRotator": { "type": "boolean" },
+        "showTestimonials": { "type": "boolean" },
+        "showFaqs": { "type": "boolean" },
+        "showPortfolio": { "type": "boolean" },
+        "trustTagline": { "type": "string" },
+        "aboutText": { "type": "string" },
+        "contactText": { "type": "string" },
+        "announcementActive": { "type": "boolean" },
+        "announcementTitle": { "type": "string" },
+        "announcementMessage": { "type": "string" },
+        "announcementStyle": { "type": "string" }
+      }
+    }
+  },
+  "firestore": {
+    "/ads/{adId}": {
+      "schema": "Ad",
+      "description": "Collection of promotional advertisements"
+    },
+    "/orders/{orderId}": {
+      "schema": "Order",
+      "description": "Collection of service and ads orders"
+    },
+    "/settings/global": {
+      "schema": "SystemSettings",
+      "description": "Global administration parameters"
+    }
+  }
+}

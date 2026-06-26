@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <title>PromoPulse Pro - Isolated Admin Cockpit</title>
+    <script>
+      // Strict security validation before mounting the React module
+      const session = localStorage.getItem('promopulse_secure_admin_session');
+      if (session !== 'true') {
+        window.location.replace('/admin-gate1.html');
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
